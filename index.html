@@ -18,28 +18,121 @@ button,input{font:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
 
-#intro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#493119,#1c120a 42%,#080604);animation:fadeAway .7s ease 3.3s forwards}
-.intro-glow{position:absolute;width:65vw;height:65vw;max-width:520px;max-height:520px;border-radius:50%;background:#e2ae4b15;filter:blur(35px);animation:glowPulse 3.5s ease-in-out infinite}
-.book-scene{position:relative;width:min(76vw,380px);height:min(58vw,285px);perspective:1000px;animation:bookReveal 3.6s ease-in-out forwards}
-.book{position:absolute;inset:0;display:flex;filter:drop-shadow(0 22px 30px #000c);transform-style:preserve-3d}
-.book-back{position:absolute;inset:0;border:3px solid #a77a36;border-radius:5px 10px 10px 5px;background:linear-gradient(120deg,#241207,#69431e 48%,#1b0d06);box-shadow:inset 0 0 0 7px #281609,inset 0 0 0 9px #c59b4d}
-.book-page{position:absolute;top:5px;bottom:5px;left:50%;width:47%;background:repeating-linear-gradient(0deg,#ddc89c 0 2px,#c9ae7b 2px 3px);border:1px solid #9e7a42;transform-origin:left center;box-shadow:inset 0 0 20px #68451b55}
-.book-page:nth-child(2){animation:turnPage 1.2s ease-in-out .45s forwards}
-.book-page:nth-child(3){animation:turnPage 1.2s ease-in-out .8s forwards}
-.book-page:nth-child(4){animation:turnPage 1.2s ease-in-out 1.15s forwards}
-.book-spine{position:absolute;left:48%;top:0;bottom:0;width:4%;background:linear-gradient(90deg,#170b04,#d2a251,#241207);box-shadow:0 0 12px #000}
-.book-emblem{position:absolute;inset:13% 10%;border:1px solid #d6b36a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;background:linear-gradient(140deg,#35200e,#120b06);color:var(--gold);box-shadow:inset 0 0 0 5px #281609}
-.book-emblem:before{content:"✦";font-size:22px;margin-bottom:10px}
-.book-emblem strong{font-size:clamp(12px,2.7vw,22px);letter-spacing:2px;line-height:1.5}
-.book-emblem span{font:8px Arial,sans-serif;letter-spacing:2px;margin-top:9px;color:var(--cream)}
-.magic{position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(circle at 30% 30%,#ffe7a5 0 1px,transparent 3px),radial-gradient(circle at 75% 40%,#d6b36a 0 2px,transparent 4px),radial-gradient(circle at 65% 80%,#ffe7a5 0 1px,transparent 3px),radial-gradient(circle at 22% 75%,#d6b36a 0 2px,transparent 4px),radial-gradient(circle at 50% 18%,#fff0bd 0 1px,transparent 3px);opacity:0;animation:sparkle 2.8s ease-in-out .3s forwards}
-.intro-name{position:absolute;bottom:12%;left:0;right:0;text-align:center;color:var(--gold);letter-spacing:4px;font-size:clamp(17px,4vw,32px);text-shadow:0 0 22px #e2ae4b88;opacity:0;animation:nameReveal .9s ease 2.3s forwards}
-@keyframes turnPage{to{transform:rotateY(-155deg)}}
-@keyframes bookReveal{0%{transform:scale(.55) rotateX(18deg);opacity:0}20%{transform:scale(.8) rotateX(8deg);opacity:1}55%{transform:scale(1) rotateX(0);opacity:1}80%{transform:scale(1.05);opacity:1}100%{transform:scale(1.1);opacity:0}}
-@keyframes sparkle{0%{opacity:0;transform:scale(.7)}35%{opacity:1;transform:scale(1)}75%{opacity:.7}100%{opacity:0}}
-@keyframes glowPulse{0%,100%{transform:scale(.8);opacity:.5}50%{transform:scale(1.15);opacity:1}}
-@keyframes nameReveal{to{opacity:1}}
-@keyframes fadeAway{to{opacity:0;visibility:hidden;pointer-events:none}}
+/* SOVEREIGN PICTURES INTRO */
+#intro{
+position:fixed;
+inset:0;
+z-index:9999;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+overflow:hidden;
+background:radial-gradient(ellipse at center,#493119,#1c120a 48%,#080604);
+animation:introFade 1s ease 4.8s forwards;
+}
+.intro-glow{
+position:absolute;
+width:65vw;
+height:65vw;
+max-width:520px;
+max-height:520px;
+border-radius:50%;
+background:#e2ae4b20;
+filter:blur(45px);
+animation:glowPulse 3s ease-in-out infinite;
+}
+.logo-reveal{
+position:relative;
+width:min(75vw,350px);
+aspect-ratio:1;
+display:flex;
+align-items:center;
+justify-content:center;
+opacity:0;
+transform:scale(.7);
+animation:logoReveal 1.5s ease .4s forwards;
+}
+.logo-emblem{
+width:78%;
+height:78%;
+border:2px solid var(--gold);
+outline:1px solid #d6b36a70;
+outline-offset:9px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+background:linear-gradient(145deg,#35200e,#100a05);
+box-shadow:0 0 45px #d6b36a30,inset 0 0 35px #d6b36a20;
+color:var(--gold);
+}
+.logo-symbol{
+font-size:65px;
+line-height:1;
+margin-bottom:15px;
+text-shadow:0 0 20px #d6b36a;
+}
+.logo-emblem strong{
+font-size:clamp(15px,4vw,24px);
+letter-spacing:3px;
+line-height:1.5;
+}
+.logo-emblem span{
+font:9px Arial,sans-serif;
+letter-spacing:3px;
+margin-top:12px;
+color:var(--cream);
+}
+.light-sweep{
+position:absolute;
+inset:-20%;
+background:linear-gradient(110deg,transparent 35%,#fff0bd 48%,#d6b36a 51%,transparent 65%);
+transform:translateX(-130%);
+mix-blend-mode:screen;
+animation:lightSweep 1.4s ease 1.8s forwards;
+pointer-events:none;
+}
+.intro-name{
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:13px;
+margin-top:40px;
+opacity:0;
+animation:nameReveal 1.2s ease 2.8s forwards;
+text-align:center;
+}
+.intro-name strong{
+font-size:clamp(18px,4vw,30px);
+letter-spacing:5px;
+color:var(--gold);
+text-shadow:0 0 20px #d6b36a70;
+}
+.intro-name span{
+font:11px Arial,sans-serif;
+letter-spacing:4px;
+color:var(--cream);
+}
+@keyframes logoReveal{
+0%{opacity:0;transform:scale(.7)}
+100%{opacity:1;transform:scale(1)}
+}
+@keyframes lightSweep{
+0%{transform:translateX(-130%)}
+100%{transform:translateX(130%)}
+}
+@keyframes nameReveal{
+to{opacity:1}
+}
+@keyframes glowPulse{
+0%,100%{transform:scale(.8);opacity:.5}
+50%{transform:scale(1.15);opacity:1}
+}
+@keyframes introFade{
+to{opacity:0;visibility:hidden;pointer-events:none}
+}
 
 header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:22px;padding:17px 4%;background:#100d0af2;border-bottom:1px solid var(--border);backdrop-filter:blur(14px)}
 .brand{font-size:18px;letter-spacing:2px;font-weight:bold;color:var(--gold);white-space:nowrap}
@@ -107,29 +200,27 @@ nav.open{display:flex}
 @media(prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}
 #intro{animation:none;display:none}
-.book-scene,.book-page,.intro-name,.magic,.intro-glow{animation:none}
 }
 </style>
 </head>
 
 <body>
+
+<!-- SOVEREIGN PICTURES OPENING -->
 <div id="intro" aria-label="Sovereign Pictures opening">
   <div class="intro-glow"></div>
-  <div class="book-scene">
-    <div class="book">
-      <div class="book-back"></div>
-      <div class="book-page"></div>
-      <div class="book-page"></div>
-      <div class="book-page"></div>
-      <div class="book-spine"></div>
-      <div class="book-emblem">
-        <strong>SOVEREIGN<br>PICTURES</strong>
-        <span>STORIES BEYOND WORLDS</span>
-      </div>
+  <div class="logo-reveal">
+    <div class="logo-emblem">
+      <div class="logo-symbol">✦</div>
+      <strong>SOVEREIGN<br>PICTURES</strong>
+      <span>STORIES BEYOND WORLDS</span>
     </div>
-    <div class="magic"></div>
+    <div class="light-sweep"></div>
   </div>
-  <div class="intro-name">SOVEREIGN PICTURES</div>
+  <div class="intro-name">
+    <strong>SOVEREIGN PICTURES</strong>
+    <span>STORIES BEYOND WORLDS.</span>
+  </div>
 </div>
 
 <header>
@@ -259,24 +350,13 @@ html{scroll-behavior:auto}
 </footer>
 
 <script>
-/* Opening book animation */
+/* Opening animation: plays on every fresh page load */
 const intro = document.getElementById("intro");
-let introAlreadyPlayed = false;
 
-try {
-  introAlreadyPlayed = localStorage.getItem("sovereignIntroPlayed") === "yes";
-} catch (error) {}
-
-if (introAlreadyPlayed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  if (intro) intro.remove();
-} else {
-  try {
-    localStorage.setItem("sovereignIntroPlayed", "yes");
-  } catch (error) {}
-
+if (intro) {
   window.setTimeout(() => {
-    if (intro) intro.remove();
-  }, 4000);
+    intro.remove();
+  }, 5900);
 }
 
 /* Mobile navigation */
@@ -314,13 +394,12 @@ searchToggle.addEventListener("click", () => {
   }
 });
 
-/* Create live Netflix-style search suggestions */
+/* Live search */
 function runSearch() {
   const term = searchInput.value.trim().toLowerCase();
   const posters = [...document.querySelectorAll(".poster")];
   let visible = 0;
 
-  /* Preserve the existing homepage filtering */
   posters.forEach(poster => {
     const searchable =
       ((poster.dataset.search || "") + " " + poster.textContent).toLowerCase();
@@ -340,7 +419,6 @@ function runSearch() {
 
   emptyResults.hidden = !term || visible > 0;
 
-  /* Clear old dropdown results */
   searchSuggestions.replaceChildren();
   searchSuggestions.hidden = true;
 
@@ -349,7 +427,6 @@ function runSearch() {
     return;
   }
 
-  /* Find matching titles and keywords */
   const matches = posters.filter(poster => {
     const searchable =
       ((poster.dataset.search || "") + " " + poster.textContent).toLowerCase();
@@ -357,7 +434,6 @@ function runSearch() {
     return searchable.includes(term);
   });
 
-  /* Avoid duplicate results for the same story in different shelves */
   const uniqueMatches = [];
   const seen = new Set();
 
@@ -386,7 +462,6 @@ function runSearch() {
     return;
   }
 
-  /* Display up to eight suggestions */
   uniqueMatches.slice(0, 8).forEach(({ poster, title, href }) => {
     const link = document.createElement("a");
     link.className = "search-suggestion";
@@ -425,17 +500,14 @@ function runSearch() {
     (uniqueMatches.length === 1 ? "result" : "results") + ".";
 }
 
-/* Suggestions update immediately as the user types */
 searchInput.addEventListener("input", runSearch);
 
-/* Clear the query and restore all homepage posters */
 clearSearch.addEventListener("click", () => {
   searchInput.value = "";
   runSearch();
   searchInput.focus();
 });
 
-/* Coming-soon posters do not navigate to unfinished pages */
 document.querySelectorAll(".poster.placeholder").forEach(poster => {
   poster.addEventListener("click", event => {
     event.preventDefault();
@@ -443,7 +515,6 @@ document.querySelectorAll(".poster.placeholder").forEach(poster => {
   });
 });
 
-/* Escape closes the suggestions */
 searchInput.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     searchSuggestions.hidden = true;
@@ -486,5 +557,6 @@ try {
   showAccountButton(null);
 }
 </script>
+
 </body>
 </html>
