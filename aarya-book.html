@@ -22,211 +22,43 @@
 
 *{box-sizing:border-box}
 
-body{
+body{margin:0;background:#090909;color:#ead8ad;font-family:Georgia,serif;text-align:center}
 
-  margin:0;
+header{padding:22px 12px;border-bottom:1px solid #8c6b35}
 
-  background:#090909;
+.brand{font-size:13px;letter-spacing:5px;color:#c9a45d}
 
-  color:#ead8ad;
+h1{font-size:clamp(34px,7vw,58px);letter-spacing:7px;margin:35px 0 8px}
 
-  font-family:Georgia,serif;
+.subtitle{color:#c6a66c;letter-spacing:4px;font-size:13px}
 
-  text-align:center;
+.description{max-width:650px;margin:25px auto;padding:0 20px;line-height:1.8;color:#c9c0ad}
 
-}
-
-header{
-
-  padding:22px 12px;
-
-  border-bottom:1px solid #8c6b35;
-
-}
-
-.brand{
-
-  font-size:13px;
-
-  letter-spacing:5px;
-
-  color:#c9a45d;
-
-}
-
-h1{
-
-  font-size:clamp(34px,7vw,58px);
-
-  letter-spacing:7px;
-
-  margin:35px 0 8px;
-
-}
-
-.subtitle{
-
-  color:#c6a66c;
-
-  letter-spacing:4px;
-
-  font-size:13px;
-
-}
-
-.description{
-
-  max-width:650px;
-
-  margin:25px auto;
-
-  padding:0 20px;
-
-  line-height:1.8;
-
-  color:#c9c0ad;
-
-}
-
-button{
-
-  background:#c39a50;
-
-  color:#090909;
-
-  border:0;
-
-  padding:14px 25px;
-
-  margin:12px;
-
-  font-weight:bold;
-
-  letter-spacing:1px;
-
-  cursor:pointer;
-
-}
+button{background:#c39a50;color:#090909;border:0;padding:14px 25px;margin:12px;font-weight:bold;letter-spacing:1px;cursor:pointer}
 
 button:disabled{opacity:.5}
 
-#status{
+#status{color:#d8bb80;margin:20px;min-height:24px}
 
-  color:#d8bb80;
+#readerArea{display:none;padding:15px 8px 35px}
 
-  margin:20px;
+#book{margin:20px auto;max-width:100%}
 
-  min-height:24px;
+#book .page{background:#f4ead4;color:#302719;overflow:hidden}
 
-}
+.pdf-page{width:100%;height:100%;display:flex;justify-content:center;align-items:center;background:#f4ead4}
 
-#readerArea{
+.pdf-page canvas{display:block;max-width:100%;max-height:100%;object-fit:contain}
 
-  display:none;
+.controls{margin:15px auto}
 
-  padding:15px 8px 35px;
+#accessMessage{display:none;max-width:550px;margin:30px auto;padding:22px;border:1px solid #8c6b35;line-height:1.7}
 
-}
+#preview{max-width:650px;margin:35px auto;padding:25px;border:1px solid #8c6b35;line-height:1.8;color:#d5c8ad}
 
-#book{
+footer{padding:30px 10px;color:#88775b;font-size:12px}
 
-  margin:20px auto;
-
-  max-width:100%;
-
-}
-
-#book .page{
-
-  background:#f4ead4;
-
-  color:#302719;
-
-  overflow:hidden;
-
-}
-
-.pdf-page{
-
-  width:100%;
-
-  height:100%;
-
-  display:flex;
-
-  justify-content:center;
-
-  align-items:center;
-
-  background:#f4ead4;
-
-}
-
-.pdf-page canvas{
-
-  display:block;
-
-  max-width:100%;
-
-  max-height:100%;
-
-  object-fit:contain;
-
-}
-
-.controls{
-
-  margin:15px auto;
-
-}
-
-#accessMessage{
-
-  display:none;
-
-  max-width:550px;
-
-  margin:30px auto;
-
-  padding:22px;
-
-  border:1px solid #8c6b35;
-
-  line-height:1.7;
-
-}
-
-#preview{
-
-  max-width:650px;
-
-  margin:35px auto;
-
-  padding:25px;
-
-  border:1px solid #8c6b35;
-
-  line-height:1.8;
-
-  color:#d5c8ad;
-
-}
-
-footer{
-
-  padding:30px 10px;
-
-  color:#88775b;
-
-  font-size:12px;
-
-}
-
-@media(max-width:600px){
-
-  #readerArea{padding-left:3px;padding-right:3px}
-
-}
+@media(max-width:600px){#readerArea{padding-left:3px;padding-right:3px}}
 
 </style>
 
@@ -274,23 +106,17 @@ footer{
 
   </div>
 
-  <div id="status">Checking your access when you open the story...</div>
+  <div id="status">Log in to read the complete story.</div>
 
   <div id="accessMessage">
 
-    <h2>STORIES MEMBERSHIP REQUIRED</h2>
+    <h2 id="messageTitle">LOGIN REQUIRED</h2>
 
-    <p>
+    <p id="messageText">Please log in to continue.</p>
 
-      Subscribe to Sovereign Pictures Stories to read the complete
+    <button id="loginButton">LOGIN</button>
 
-      AARYA experience.
-
-    </p>
-
-    <button onclick="location.href='index.html'">BACK TO SOVEREIGN PICTURES</button>
-
-    <button onclick="location.href='login.html'">LOGIN</button>
+    <button onclick="location.href='index.html'">BACK TO LIBRARY</button>
 
   </div>
 
@@ -314,21 +140,17 @@ footer{
 
 </main>
 
-<footer>
-
-  © Sovereign Pictures. All rights reserved.
-
-</footer>
+<footer>© Sovereign Pictures. All rights reserved.</footer>
 
 <script>
 
-const SUPABASE_URL =
+const SUPABASE_URL = "https://ffxmmzxknnrmglqvxwbc.supabase.co";
 
-  "https://ffxmmzxknnrmglqvxwbc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_sFi_I9me6VPQy0Saj5eQzg_csLKDtOt";
 
-const SUPABASE_KEY =
+const BUCKET_NAME = "Aarya content";
 
-  "sb_publishable_sFi_I9me6VPQy0Saj5eQzg_csLKDtOt";
+const PDF_PATH = "Aarya_Part_One_The_Fall.pdf";
 
 const supabase = window.supabase.createClient(
 
@@ -338,13 +160,13 @@ const supabase = window.supabase.createClient(
 
   {
 
-    auth:{
+    auth: {
 
-      persistSession:true,
+      persistSession: true,
 
-      autoRefreshToken:true,
+      autoRefreshToken: true,
 
-      detectSessionInUrl:true
+      detectSessionInUrl: true
 
     }
 
@@ -372,77 +194,97 @@ let pdfDocument = null;
 
 let rendering = false;
 
-function showStatus(message){
+function showStatus(message) {
 
   statusBox.textContent = message;
 
 }
 
-function showAccessDenied(message){
+function showMessage(title, message, loginRequired) {
 
   readerArea.style.display = "none";
 
   accessMessage.style.display = "block";
 
-  showStatus(message);
+  document.getElementById("messageTitle").textContent = title;
+
+  document.getElementById("messageText").textContent = message;
+
+  document.getElementById("loginButton").style.display =
+
+    loginRequired ? "inline-block" : "none";
 
 }
 
-async function loadFullStory(){
+document.getElementById("loginButton").addEventListener("click", () => {
 
-  if(rendering) return;
+  location.href = "login.html";
+
+});
+
+async function loadFullStory() {
+
+  if (rendering) return;
 
   rendering = true;
 
   readButton.disabled = true;
 
-  try{
+  try {
 
-    showStatus("Checking your Stories membership...");
+    showStatus("Checking your login...");
 
-    const {
+    const { data: { session }, error: sessionError } =
 
-      data:{session},
+      await supabase.auth.getSession();
 
-      error:sessionError
+    if (sessionError) throw sessionError;
 
-    } = await supabase.auth.getSession();
+    if (!session) {
 
-    if(sessionError || !session){
+      showMessage(
 
-      showAccessDenied("Please log in to continue.");
+        "LOGIN REQUIRED",
+
+        "Please log in to your Sovereign Pictures account to read AARYA.",
+
+        true
+
+      );
+
+      showStatus("You need to log in first.");
 
       return;
 
     }
 
-    showStatus("Verifying your subscription...");
+    showStatus("Downloading AARYA...");
 
-    const {data,error} = await supabase.functions.invoke(
+    // Download directly from Storage using the logged-in user's session.
 
-      "get-premium-story",
+    // No subscription function or payment verification is called.
 
-      {
+    const { data: pdfBlob, error: downloadError } =
 
-        body:{}
+      await supabase.storage
 
-      }
+        .from(BUCKET_NAME)
 
-    );
+        .download(PDF_PATH);
 
-    if(error){
-
-      throw new Error(error.message || "Access verification failed.");
-
-    }
-
-    if(!data || !data.success || !data.signedUrl){
+    if (downloadError) {
 
       throw new Error(
 
-        data?.error || "An active Stories subscription is required."
+        "Storage download failed: " + downloadError.message
 
       );
+
+    }
+
+    if (!pdfBlob) {
+
+      throw new Error("The PDF file was not returned by Storage.");
 
     }
 
@@ -450,21 +292,13 @@ async function loadFullStory(){
 
     accessMessage.style.display = "none";
 
-    showStatus("Loading your AARYA book...");
+    showStatus("Preparing your AARYA book...");
 
-    const response = await fetch(data.signedUrl);
-
-    if(!response.ok){
-
-      throw new Error("Unable to load the AARYA PDF.");
-
-    }
-
-    const pdfData = await response.arrayBuffer();
+    const pdfData = await pdfBlob.arrayBuffer();
 
     pdfDocument = await pdfjsLib.getDocument({
 
-      data:pdfData
+      data: pdfData
 
     }).promise;
 
@@ -474,21 +308,23 @@ async function loadFullStory(){
 
     showStatus("");
 
-  }
+  } catch (error) {
 
-  catch(error){
+    console.error("AARYA loading error:", error);
 
-    console.error(error);
+    showMessage(
 
-    showAccessDenied(
+      "UNABLE TO OPEN AARYA",
 
-      error.message || "Something went wrong while opening the story."
+      error.message || "Something went wrong. Please try again.",
+
+      false
 
     );
 
-  }
+    showStatus("Please check the Storage access permissions.");
 
-  finally{
+  } finally {
 
     rendering = false;
 
@@ -498,7 +334,7 @@ async function loadFullStory(){
 
 }
 
-async function buildBook(){
+async function buildBook() {
 
   const bookElement = document.getElementById("book");
 
@@ -512,7 +348,7 @@ async function buildBook(){
 
   const pageElements = [];
 
-  for(let pageNumber=1; pageNumber<=pdfDocument.numPages; pageNumber++){
+  for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
 
     showStatus(
 
@@ -524,7 +360,7 @@ async function buildBook(){
 
     const page = await pdfDocument.getPage(pageNumber);
 
-    const originalViewport = page.getViewport({scale:1});
+    const originalViewport = page.getViewport({ scale: 1 });
 
     const scale = Math.min(
 
@@ -534,7 +370,7 @@ async function buildBook(){
 
     );
 
-    const viewport = page.getViewport({scale});
+    const viewport = page.getViewport({ scale });
 
     const canvas = document.createElement("canvas");
 
@@ -546,9 +382,9 @@ async function buildBook(){
 
     await page.render({
 
-      canvasContext:context,
+      canvasContext: context,
 
-      viewport:viewport
+      viewport: viewport
 
     }).promise;
 
@@ -568,15 +404,9 @@ async function buildBook(){
 
   }
 
-  bookElement.innerHTML = "";
+  pageElements.forEach(page => bookElement.appendChild(page));
 
-  pageElements.forEach(page=>{
-
-    bookElement.appendChild(page);
-
-  });
-
-  if(pageFlip){
+  if (pageFlip) {
 
     pageFlip.destroy();
 
@@ -584,93 +414,81 @@ async function buildBook(){
 
   }
 
-  pageFlip = new St.PageFlip(bookElement,{
+  pageFlip = new St.PageFlip(bookElement, {
 
-    width:pageWidth,
+    width: pageWidth,
 
-    height:pageHeight,
+    height: pageHeight,
 
-    size:"stretch",
+    size: "stretch",
 
-    minWidth:280,
+    minWidth: 280,
 
-    maxWidth:500,
+    maxWidth: 500,
 
-    minHeight:380,
+    minHeight: 380,
 
-    maxHeight:700,
+    maxHeight: 700,
 
-    showCover:true,
+    showCover: true,
 
-    mobileScrollSupport:false,
+    mobileScrollSupport: false,
 
-    usePortrait:true,
+    usePortrait: true,
 
-    drawShadow:true,
+    drawShadow: true,
 
-    flippingTime:850,
+    flippingTime: 850,
 
-    maxShadowOpacity:0.45,
+    maxShadowOpacity: 0.45,
 
-    autoSize:true
+    autoSize: true
 
   });
 
-  pageFlip.loadFromHTML(
-
-    bookElement.querySelectorAll(".page")
-
-  );
+  pageFlip.loadFromHTML(bookElement.querySelectorAll(".page"));
 
   updatePageStatus();
 
 }
 
-function updatePageStatus(){
+function updatePageStatus() {
 
-  if(!pageFlip || !pdfDocument) return;
+  if (!pageFlip || !pdfDocument) return;
 
   document.getElementById("pageStatus").textContent =
 
-    "Page " + (pageFlip.getCurrentPageIndex()+1) +
+    "Page " + (pageFlip.getCurrentPageIndex() + 1) +
 
     " of " + pdfDocument.numPages;
 
 }
 
-document.getElementById("previousButton").addEventListener(
+document.getElementById("previousButton").addEventListener("click", () => {
 
-  "click",()=>{
+  if (pageFlip) {
 
-    if(pageFlip){
+    pageFlip.flipPrev();
 
-      pageFlip.flipPrev();
-
-      setTimeout(updatePageStatus,900);
-
-    }
+    setTimeout(updatePageStatus, 900);
 
   }
 
-);
+});
 
-document.getElementById("nextButton").addEventListener(
+document.getElementById("nextButton").addEventListener("click", () => {
 
-  "click",()=>{
+  if (pageFlip) {
 
-    if(pageFlip){
+    pageFlip.flipNext();
 
-      pageFlip.flipNext();
-
-      setTimeout(updatePageStatus,900);
-
-    }
+    setTimeout(updatePageStatus, 900);
 
   }
 
-);
+});
 
-readButton.addEventListener("click",loadFullStory);
+readButton.addEventListener("click", loadFullStory);
 
 </script>
 
