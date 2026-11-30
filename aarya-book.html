@@ -62,17 +62,27 @@ html, body {
 
   overflow: auto;
 
-  display: flex;
-
-  align-items: center;
-
-  justify-content: center;
-
   background: #090909;
 
   touch-action: none;
 
   -webkit-overflow-scrolling: touch;
+
+}
+
+#pageStage {
+
+  width: max-content;
+
+  min-width: 100%;
+
+  min-height: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
 
 }
 
@@ -92,13 +102,31 @@ html, body {
 
   touch-action: none;
 
+  transform-origin: center center;
+
 }
 
-#backButton {
+.control {
 
   position: fixed;
 
   z-index: 100;
+
+  border: 1px solid #92733c;
+
+  border-radius: 5px;
+
+  background: rgba(12,12,12,.94);
+
+  color: #d8b66c;
+
+  font-family: Georgia, serif;
+
+  cursor: pointer;
+
+}
+
+#backButton {
 
   top: calc(15px + env(safe-area-inset-top));
 
@@ -106,15 +134,7 @@ html, body {
 
   padding: 11px 19px;
 
-  border: 1px solid #92733c;
-
-  border-radius: 5px;
-
-  background: rgba(12,12,12,.92);
-
-  color: #d8b66c;
-
-  font: 14px Georgia, serif;
+  font-size: 14px;
 
   opacity: 0;
 
@@ -132,11 +152,69 @@ html, body {
 
 }
 
+#bookmarkButton {
+
+  top: 50%;
+
+  right: calc(12px + env(safe-area-inset-right));
+
+  transform: translateY(-50%);
+
+  padding: 12px 10px;
+
+  font-size: 13px;
+
+  writing-mode: vertical-rl;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+}
+
+#bookmarkButton.saved {
+
+  background: #d6b36a;
+
+  color: #171109;
+
+}
+
+#pageIndicator {
+
+  position: fixed;
+
+  z-index: 50;
+
+  bottom: calc(16px + env(safe-area-inset-bottom));
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  padding: 8px 15px;
+
+  border: 1px solid #92733c;
+
+  border-radius: 20px;
+
+  background: rgba(12,12,12,.88);
+
+  color: #d8b66c;
+
+  font: 12px Arial, sans-serif;
+
+  pointer-events: none;
+
+}
+
 #status {
 
   position: fixed;
 
-  z-index: 20;
+  z-index: 200;
 
   top: 50%;
 
@@ -150,6 +228,30 @@ html, body {
 
   font-size: 15px;
 
+  line-height: 1.7;
+
+  width: 85%;
+
+}
+
+@media (max-width: 600px) {
+
+  #bookmarkButton {
+
+    right: calc(7px + env(safe-area-inset-right));
+
+    padding: 10px 8px;
+
+    font-size: 11px;
+
+  }
+
+  #backButton {
+
+    padding: 9px 14px;
+
+  }
+
 }
 
 </style>
@@ -160,23 +262,53 @@ html, body {
 
 <div id="reader">
 
-  <canvas id="pageCanvas"></canvas>
+  <div id="pageStage">
+
+    <canvas id="pageCanvas"></canvas>
+
+  </div>
 
 </div>
 
 <div id="status">Opening AARYA...</div>
 
-<button id="backButton" onclick="goBack()">← Back</button>
+<button id="backButton" class="control" type="button">← Back</button>
+
+<button id="bookmarkButton" class="control" type="button">
+
+  🔖 Bookmark
+
+</button>
+
+<div id="pageIndicator">Page —</div>
 
 <script>
 
+"use strict";
+
+/* CONFIGURATION */
+
 const SUPABASE_URL =
 
-"https://ffxmmzxknnrmglqvxwbc.supabase.co";
+  "https://ffxmmzxknnrmglqvxwbc.supabase.co";
 
 const SUPABASE_KEY =
 
-"sb_publishable_sFi_I9me6VPy0Q0Saj5eQzg_csLKDtOt";
+  "sb_publishable_sFi_I9me6VPy0Q0Saj5eQzg_csLKDtOt";
+
+const PDF_URL =
+
+  "https://ffxmmzxknnrmglqvxwbc.supabase.co/storage/v1/object/sign/Aarya%20content/Aarya_Part_One_The_Fall.pdf?token=eyJraWQiOiI3NzY5NTAzOS03OTFjLTRkZGEtYWRiOC0wNmFjYTNkNGFhZjkiLCJhbGciOiJIUzUxMiJ9.eyJ1cmwiOiJBYXJ5YSBjb250ZW50L0FhcnlhX1BhcnRfT25lX1RoZV9GYWxsLnBkZiIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTYwNTU4MzcsImV4cCI6MTc5NjY2MDYzN30.DVjIzo1V4U75l1Wf5NnP-tpJLBWp3gS5XzquXjKYIHm8MwSOJmxO3YJYfT1ciQ4qa11GjEjh96PcCbfSZ8UxIg";
+
+const PROGRESS_KEY = "sovereign_aarya_last_page";
+
+const BOOKMARK_KEY = "sovereign_aarya_bookmark";
+
+const MIN_ZOOM = 1;
+
+const MAX_ZOOM = 3;
+
+/* ELEMENTS */
 
 const client = supabase.createClient(
 
@@ -186,15 +318,13 @@ const client = supabase.createClient(
 
 );
 
-const PDF_URL =
-
-"https://ffxmmzxknnrmglqvxwbc.supabase.co/storage/v1/object/sign/Aarya%20content/Aarya_Part_One_The_Fall.pdf?token=eyJraWQiOiI3NzY5NTAzOS03OTFjLTRkZGEtYWRiOC0wNmFjYTNkNGFhZjkiLCJhbGciOiJIUzUxMiJ9.eyJ1cmwiOiJBYXJ5YSBjb250ZW50L0FhcnlhX1BhcnRfT25lX1RoZV9GYWxsLnBkZiIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTYwNTU4MzcsImV4cCI6MTc5NjY2MDYzN30.DVjIzo1V4U75l1Wf5NnP-tpJLBWp3gS5XzquXjKYIHm8MwSOJmxO3YJYfT1ciQ4qa11GjEjh96PcCbfSZ8UxIg";
-
 pdfjsLib.GlobalWorkerOptions.workerSrc =
 
-"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
 const reader = document.getElementById("reader");
+
+const stage = document.getElementById("pageStage");
 
 const canvas = document.getElementById("pageCanvas");
 
@@ -204,6 +334,12 @@ const status = document.getElementById("status");
 
 const backButton = document.getElementById("backButton");
 
+const bookmarkButton = document.getElementById("bookmarkButton");
+
+const pageIndicator = document.getElementById("pageIndicator");
+
+/* READER STATE */
+
 let pdf = null;
 
 let currentPage = 1;
@@ -212,15 +348,131 @@ let totalPages = 0;
 
 let zoom = 1;
 
-const MIN_ZOOM = 1;
-
-const MAX_ZOOM = 3;
-
 let rendering = false;
 
 let pendingPage = null;
 
+let renderVersion = 0;
+
 let hideTimer = null;
+
+let resizeTimer = null;
+
+let gesture = "none";
+
+let startX = 0;
+
+let startY = 0;
+
+let lastX = 0;
+
+let lastY = 0;
+
+let initialDistance = 0;
+
+let initialZoom = 1;
+
+let pinchOriginX = 0;
+
+let pinchOriginY = 0;
+
+/* STORAGE */
+
+function readStoredPage() {
+
+  try {
+
+    const value = Number(localStorage.getItem(PROGRESS_KEY));
+
+    return Number.isInteger(value) && value > 0 ? value : 1;
+
+  } catch (error) {
+
+    return 1;
+
+  }
+
+}
+
+function saveProgress(page) {
+
+  try {
+
+    localStorage.setItem(PROGRESS_KEY, String(page));
+
+  } catch (error) {
+
+    console.warn("Could not save reading progress.", error);
+
+  }
+
+}
+
+function readBookmark() {
+
+  try {
+
+    const value = Number(localStorage.getItem(BOOKMARK_KEY));
+
+    return Number.isInteger(value) && value > 0 ? value : null;
+
+  } catch (error) {
+
+    return null;
+
+  }
+
+}
+
+function updateBookmarkButton() {
+
+  const bookmark = readBookmark();
+
+  if (bookmark) {
+
+    bookmarkButton.classList.add("saved");
+
+    bookmarkButton.textContent = "🔖 Saved p." + bookmark;
+
+  } else {
+
+    bookmarkButton.classList.remove("saved");
+
+    bookmarkButton.textContent = "🔖 Bookmark";
+
+  }
+
+}
+
+bookmarkButton.addEventListener("click", function() {
+
+  const existing = readBookmark();
+
+  try {
+
+    if (existing === currentPage) {
+
+      localStorage.removeItem(BOOKMARK_KEY);
+
+    } else {
+
+      localStorage.setItem(BOOKMARK_KEY, String(currentPage));
+
+    }
+
+    updateBookmarkButton();
+
+    showBackButton();
+
+  } catch (error) {
+
+    alert("Unable to save bookmark on this device.");
+
+  }
+
+});
+
+/* LOGIN */
 
 async function checkLogin() {
 
@@ -248,13 +500,15 @@ async function checkLogin() {
 
     console.error(error);
 
-    showError("Unable to verify login.");
+    showError("Unable to verify login. Please refresh.");
 
     return false;
 
   }
 
 }
+
+/* LOAD PDF */
 
 async function loadBook() {
 
@@ -270,7 +524,13 @@ async function loadBook() {
 
     totalPages = pdf.numPages;
 
-    await renderPage(1);
+    const savedPage = readStoredPage();
+
+    currentPage = Math.min(savedPage, totalPages);
+
+    updateBookmarkButton();
+
+    await renderPage(currentPage);
 
     status.style.display = "none";
 
@@ -278,15 +538,23 @@ async function loadBook() {
 
     console.error(error);
 
-    showError("Unable to open AARYA. Please refresh.");
+    showError(
+
+      "Unable to open AARYA.<br>Please refresh or try again later."
+
+    );
 
   }
 
 }
 
+/* PAGE RENDERING */
+
 async function renderPage(pageNumber) {
 
   if (!pdf) return;
+
+  pageNumber = Math.max(1, Math.min(totalPages, pageNumber));
 
   if (rendering) {
 
@@ -298,17 +566,25 @@ async function renderPage(pageNumber) {
 
   rendering = true;
 
+  const thisRender = ++renderVersion;
+
   try {
 
     const page = await pdf.getPage(pageNumber);
 
-    const base = page.getViewport({ scale: 1 });
+    if (thisRender !== renderVersion) return;
+
+    const baseViewport = page.getViewport({ scale: 1 });
+
+    const availableWidth = Math.max(100, reader.clientWidth - 12);
+
+    const availableHeight = Math.max(100, reader.clientHeight - 12);
 
     const fitScale = Math.min(
 
-      reader.clientWidth / base.width,
+      availableWidth / baseViewport.width,
 
-      reader.clientHeight / base.height
+      availableHeight / baseViewport.height
 
     );
 
@@ -326,27 +602,25 @@ async function renderPage(pageNumber) {
 
     );
 
-    canvas.width = Math.round(
+    canvas.width = Math.round(viewport.width * pixelRatio);
 
-      viewport.width * pixelRatio
-
-    );
-
-    canvas.height = Math.round(
-
-      viewport.height * pixelRatio
-
-    );
+    canvas.height = Math.round(viewport.height * pixelRatio);
 
     canvas.style.width = viewport.width + "px";
 
     canvas.style.height = viewport.height + "px";
 
-    ctx.setTransform(
+    canvas.style.transform = "none";
 
-      pixelRatio, 0, 0, pixelRatio, 0, 0
+    stage.style.width = "max-content";
 
-    );
+    stage.style.minWidth = "100%";
+
+    stage.style.height = "max-content";
+
+    stage.style.minHeight = "100%";
+
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
     await page.render({
 
@@ -356,19 +630,45 @@ async function renderPage(pageNumber) {
 
     }).promise;
 
+    if (thisRender !== renderVersion) return;
+
     currentPage = pageNumber;
 
-    if (zoom === 1) {
+    saveProgress(currentPage);
+
+    pageIndicator.textContent =
+
+      "Page " + currentPage + " / " + totalPages;
+
+    updateBookmarkButton();
+
+    if (zoom <= 1.01) {
 
       reader.scrollLeft = 0;
 
       reader.scrollTop = 0;
 
+    } else {
+
+      requestAnimationFrame(() => {
+
+        reader.scrollLeft =
+
+          Math.max(0, (reader.scrollWidth - reader.clientWidth) / 2);
+
+        reader.scrollTop =
+
+          Math.max(0, (reader.scrollHeight - reader.clientHeight) / 2);
+
+      });
+
     }
 
   } catch (error) {
 
-    console.error("Rendering error:", error);
+    console.error("Page rendering error:", error);
+
+    showError("Unable to display this page. Please try again.");
 
   } finally {
 
@@ -392,27 +692,7 @@ async function renderPage(pageNumber) {
 
 }
 
-function showBackButton() {
-
-  backButton.classList.add("visible");
-
-  clearTimeout(hideTimer);
-
-  hideTimer = setTimeout(() => {
-
-    backButton.classList.remove("visible");
-
-  }, 3000);
-
-}
-
-function goBack() {
-
-  clearTimeout(hideTimer);
-
-  window.location.replace("./index.html?skipIntro=1");
-
-}
+/* PAGE NAVIGATION */
 
 function nextPage() {
 
@@ -438,6 +718,42 @@ function previousPage() {
 
 }
 
+/* BACK BUTTON */
+
+function showBackButton() {
+
+  backButton.classList.add("visible");
+
+  clearTimeout(hideTimer);
+
+  hideTimer = setTimeout(() => {
+
+    backButton.classList.remove("visible");
+
+  }, 3000);
+
+}
+
+function goBack() {
+
+  clearTimeout(hideTimer);
+
+  saveProgress(currentPage);
+
+  try {
+
+    sessionStorage.setItem("skipIntroOnce", "1");
+
+  } catch (error) {}
+
+  window.location.replace("./index.html?skipIntro=1");
+
+}
+
+backButton.addEventListener("click", goBack);
+
+/* TOUCH HELPERS */
+
 function getDistance(touches) {
 
   const dx = touches[0].clientX - touches[1].clientX;
@@ -448,85 +764,87 @@ function getDistance(touches) {
 
 }
 
-let gesture = "none";
+/* TOUCH START */
 
-let startX = 0;
-
-let startY = 0;
-
-let lastX = 0;
-
-let lastY = 0;
-
-let initialDistance = 0;
-
-let initialZoom = 1;
-
-let startScrollLeft = 0;
-
-let startScrollTop = 0;
-
-let moved = false;
-
-reader.addEventListener("touchstart", function(e) {
+reader.addEventListener("touchstart", function(event) {
 
   showBackButton();
 
-  if (e.touches.length === 2) {
+  if (event.touches.length === 2) {
 
     gesture = "pinch";
 
-    initialDistance = getDistance(e.touches);
+    initialDistance = getDistance(event.touches);
 
     initialZoom = zoom;
 
-    moved = true;
+    const rect = canvas.getBoundingClientRect();
 
-    e.preventDefault();
+    pinchOriginX =
+
+      (event.touches[0].clientX + event.touches[1].clientX) / 2 -
+
+      rect.left;
+
+    pinchOriginY =
+
+      (event.touches[0].clientY + event.touches[1].clientY) / 2 -
+
+      rect.top;
+
+    canvas.style.transformOrigin =
+
+      pinchOriginX + "px " + pinchOriginY + "px";
+
+    event.preventDefault();
 
     return;
 
   }
 
-  if (e.touches.length === 1) {
+  if (event.touches.length === 1) {
 
     gesture = "single";
 
-    startX = lastX = e.touches[0].clientX;
+    startX = lastX = event.touches[0].clientX;
 
-    startY = lastY = e.touches[0].clientY;
-
-    startScrollLeft = reader.scrollLeft;
-
-    startScrollTop = reader.scrollTop;
-
-    moved = false;
+    startY = lastY = event.touches[0].clientY;
 
   }
 
 }, { passive: false });
 
-reader.addEventListener("touchmove", function(e) {
+/* TOUCH MOVE */
 
-  if (gesture === "pinch" && e.touches.length === 2) {
+reader.addEventListener("touchmove", function(event) {
 
-    e.preventDefault();
+  if (gesture === "pinch" && event.touches.length === 2) {
 
-    const distance = getDistance(e.touches);
+    event.preventDefault();
+
+    const distance = getDistance(event.touches);
 
     if (initialDistance > 0) {
-
-      const nextZoom = initialZoom *
-
-        distance / initialDistance;
 
       zoom = Math.max(
 
         MIN_ZOOM,
 
-        Math.min(MAX_ZOOM, nextZoom)
+        Math.min(
+
+          MAX_ZOOM,
+
+          initialZoom * distance / initialDistance
+
+        )
 
       );
+
+      const liveScale = zoom / initialZoom;
+
+      canvas.style.transform =
+
+        "scale(" + liveScale + ")";
 
     }
 
@@ -534,31 +852,19 @@ reader.addEventListener("touchmove", function(e) {
 
   }
 
-  if (gesture === "single" && e.touches.length === 1) {
+  if (gesture === "single" && event.touches.length === 1) {
 
-    const x = e.touches[0].clientX;
+    const x = event.touches[0].clientX;
 
-    const y = e.touches[0].clientY;
+    const y = event.touches[0].clientY;
 
     const dx = x - lastX;
 
     const dy = y - lastY;
 
-    if (
+    if (zoom > 1.01) {
 
-      Math.abs(x - startX) > 8 ||
-
-      Math.abs(y - startY) > 8
-
-    ) {
-
-      moved = true;
-
-    }
-
-    if (zoom > 1.05 && moved) {
-
-      e.preventDefault();
+      event.preventDefault();
 
       reader.scrollLeft -= dx;
 
@@ -574,11 +880,15 @@ reader.addEventListener("touchmove", function(e) {
 
 }, { passive: false });
 
-reader.addEventListener("touchend", function(e) {
+/* TOUCH END */
 
-  if (gesture === "pinch" && e.touches.length < 2) {
+reader.addEventListener("touchend", function(event) {
+
+  if (gesture === "pinch" && event.touches.length < 2) {
 
     gesture = "none";
+
+    canvas.style.transform = "none";
 
     renderPage(currentPage);
 
@@ -590,13 +900,13 @@ reader.addEventListener("touchend", function(e) {
 
     gesture === "single" &&
 
-    e.changedTouches.length === 1
+    event.changedTouches.length === 1
 
   ) {
 
-    const endX = e.changedTouches[0].clientX;
+    const endX = event.changedTouches[0].clientX;
 
-    const endY = e.changedTouches[0].clientY;
+    const endY = event.changedTouches[0].clientY;
 
     const dx = endX - startX;
 
@@ -604,7 +914,7 @@ reader.addEventListener("touchend", function(e) {
 
     if (
 
-      zoom <= 1.05 &&
+      zoom <= 1.01 &&
 
       Math.abs(dx) > 55 &&
 
@@ -634,19 +944,23 @@ reader.addEventListener("touchcancel", function() {
 
   gesture = "none";
 
+  canvas.style.transform = "none";
+
   renderPage(currentPage);
 
 });
 
-function showError(message) {
+/* KEYBOARD SUPPORT */
 
-  status.style.display = "block";
+window.addEventListener("keydown", function(event) {
 
-  status.textContent = message;
+  if (event.key === "ArrowRight") nextPage();
 
-}
+  if (event.key === "ArrowLeft") previousPage();
 
-let resizeTimer;
+});
+
+/* RESIZE */
 
 window.addEventListener("resize", function() {
 
@@ -663,6 +977,18 @@ window.addEventListener("resize", function() {
   }, 300);
 
 });
+
+/* ERROR */
+
+function showError(message) {
+
+  status.style.display = "block";
+
+  status.innerHTML = message;
+
+}
+
+/* START */
 
 loadBook();
 
