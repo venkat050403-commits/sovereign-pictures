@@ -1,317 +1,194 @@
 
-
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-
 <meta name="theme-color" content="#090909">
-
 <title>AARYA — The Fall | Sovereign Pictures</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <style>
-
 * {
-
   box-sizing: border-box;
-
   -webkit-tap-highlight-color: transparent;
-
 }
 
 html, body {
-
   margin: 0;
-
   padding: 0;
-
   width: 100%;
-
   height: 100%;
-
   overflow: hidden;
-
   background: #090909;
-
-  touch-action: pan-y;
-
+  touch-action: none;
 }
 
 body {
-
   font-family: Georgia, serif;
-
 }
 
 #reader {
-
   position: fixed;
-
   inset: 0;
-
   width: 100%;
-
   height: 100%;
-
   height: 100dvh;
-
   background: #090909;
-
-  overflow: hidden;
-
+  overflow: auto;
   display: flex;
-
   align-items: center;
-
   justify-content: center;
-
-  padding:
-
-    env(safe-area-inset-top)
-
-    env(safe-area-inset-right)
-
-    env(safe-area-inset-bottom)
-
-    env(safe-area-inset-left);
-
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: none;
 }
 
 #pageCanvas {
-
   display: block;
-
-  max-width: 100%;
-
-  max-height: 100%;
-
-  object-fit: contain;
-
+  flex-shrink: 0;
+  max-width: none;
+  max-height: none;
+  margin: auto;
   user-select: none;
-
   -webkit-user-select: none;
-
+  touch-action: none;
 }
 
 #backButton {
-
   position: fixed;
-
   top: calc(15px + env(safe-area-inset-top));
-
   left: calc(15px + env(safe-area-inset-left));
-
   z-index: 100;
-
-  background: rgba(12,12,12,.88);
-
+  background: rgba(12,12,12,.9);
   color: #d8b66c;
-
   border: 1px solid #92733c;
-
   border-radius: 5px;
-
   padding: 11px 19px;
-
   font-size: 14px;
-
   font-family: Georgia, serif;
-
   opacity: 0;
-
   visibility: hidden;
-
   transition: opacity .3s ease, visibility .3s;
-
 }
 
 #backButton.visible {
-
   opacity: 1;
-
   visibility: visible;
-
 }
 
 #status {
-
   position: fixed;
-
   top: 50%;
-
   left: 50%;
-
   transform: translate(-50%,-50%);
-
   color: #d8b66c;
-
   text-align: center;
-
-  font-family: Georgia, serif;
-
   font-size: 15px;
-
   z-index: 20;
-
 }
-
 </style>
-
 </head>
 
 <body>
 
 <div id="reader">
-
   <canvas id="pageCanvas"></canvas>
-
   <div id="status">Opening AARYA...</div>
-
-  <button id="backButton" onclick="goBack()">
-
-    ← Back
-
-  </button>
-
 </div>
+
+<button id="backButton" onclick="goBack()">← Back</button>
 
 <script>
 
-// ==================================
-
+// ======================================
 // SUPABASE CONFIGURATION
-
-// ==================================
+// ======================================
 
 const SUPABASE_URL =
-
 "https://ffxmmzxknnrmglqvxwbc.supabase.co";
 
 const SUPABASE_KEY =
-
 "sb_publishable_sFi_I9me6VPy0Q0Saj5eQzg_csLKDtOt";
 
 const client = supabase.createClient(
-
   SUPABASE_URL,
-
   SUPABASE_KEY
-
 );
 
-// ==================================
-
+// ======================================
 // PDF URL
-
-// ==================================
+// ======================================
 
 const PDF_URL =
-
 "https://ffxmmzxknnrmglqvxwbc.supabase.co/storage/v1/object/sign/Aarya%20content/Aarya_Part_One_The_Fall.pdf?token=eyJraWQiOiI3NzY5NTAzOS03OTFjLTRkZGEtYWRiOC0wNmFjYTNkNGFhZjkiLCJhbGciOiJIUzUxMiJ9.eyJ1cmwiOiJBYXJ5YSBjb250ZW50L0FhcnlhX1BhcnRfT25lX1RoZV9GYWxsLnBkZiIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3OTYwNTU4MzcsImV4cCI6MTc5NjY2MDYzN30.DVjIzo1V4U75l1Wf5NnP-tpJLBWp3gS5XzquXjKYIHm8MwSOJmxO3YJYfT1ciQ4qa11GjEjh96PcCbfSZ8UxIg";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc =
-
 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-// ==================================
-
+// ======================================
 // READER VARIABLES
+// ======================================
 
-// ==================================
+const reader = document.getElementById("reader");
+const canvas = document.getElementById("pageCanvas");
+const ctx = canvas.getContext("2d");
+const status = document.getElementById("status");
+const backButton = document.getElementById("backButton");
 
 let pdf = null;
-
 let currentPage = 1;
-
 let totalPages = 0;
 
 let zoom = 1;
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 3;
 
 let rendering = false;
-
 let pendingPage = null;
-
 let hideTimer = null;
 
-const reader = document.getElementById("reader");
-
-const canvas = document.getElementById("pageCanvas");
-
-const ctx = canvas.getContext("2d");
-
-const backButton = document.getElementById("backButton");
-
-const status = document.getElementById("status");
-
-// ==================================
-
+// ======================================
 // LOGIN CHECK
-
-// ==================================
+// ======================================
 
 async function checkLogin() {
-
   try {
-
     const { data, error } =
-
       await client.auth.getSession();
 
     if (error) throw error;
 
     if (!data.session) {
-
       window.location.replace(
-
         "./login.html?redirect=aarya-book.html"
-
       );
-
       return false;
-
     }
 
     return true;
 
   } catch (error) {
-
     console.error(error);
-
     showError("Unable to verify login.");
-
     return false;
-
   }
-
 }
 
-// ==================================
-
+// ======================================
 // LOAD BOOK
-
-// ==================================
+// ======================================
 
 async function loadBook() {
-
   if (!(await checkLogin())) return;
 
   try {
-
     status.textContent = "Preparing your story...";
 
     pdf = await pdfjsLib.getDocument({
-
       url: PDF_URL
-
     }).promise;
 
     totalPages = pdf.numPages;
@@ -321,325 +198,328 @@ async function loadBook() {
     status.style.display = "none";
 
   } catch (error) {
-
     console.error(error);
-
     showError(
-
       "Unable to open AARYA. Please refresh the page."
-
     );
-
   }
-
 }
 
-// ==================================
-
-// RENDER PAGE
-
-// ==================================
+// ======================================
+// RENDER PDF PAGE
+// ======================================
 
 async function renderPage(pageNumber) {
-
   if (!pdf) return;
 
   if (rendering) {
-
     pendingPage = pageNumber;
-
     return;
-
   }
 
   rendering = true;
 
   try {
-
     const page = await pdf.getPage(pageNumber);
 
     const base = page.getViewport({ scale: 1 });
 
-    const availableWidth = reader.clientWidth;
-
-    const availableHeight = reader.clientHeight;
-
     const fitScale = Math.min(
-
-      availableWidth / base.width,
-
-      availableHeight / base.height
-
-    );
-
-    const scale = Math.min(
-
-      fitScale * zoom,
-
-      3
-
+      reader.clientWidth / base.width,
+      reader.clientHeight / base.height
     );
 
     const viewport = page.getViewport({
-
-      scale: scale
-
+      scale: fitScale * zoom
     });
 
     const pixelRatio = Math.min(
-
       window.devicePixelRatio || 1,
-
       2
-
     );
 
     canvas.width = Math.round(
-
       viewport.width * pixelRatio
-
     );
 
     canvas.height = Math.round(
-
       viewport.height * pixelRatio
-
     );
 
-    canvas.style.width =
-
-      viewport.width + "px";
-
-    canvas.style.height =
-
-      viewport.height + "px";
+    canvas.style.width = viewport.width + "px";
+    canvas.style.height = viewport.height + "px";
+    canvas.style.transform = "none";
 
     ctx.setTransform(
-
       pixelRatio, 0, 0,
-
       pixelRatio, 0, 0
-
     );
 
     await page.render({
-
       canvasContext: ctx,
-
       viewport: viewport
-
     }).promise;
 
     currentPage = pageNumber;
 
-  } catch (error) {
+    reader.scrollLeft = 0;
+    reader.scrollTop = 0;
 
-    console.error("Page rendering error:", error);
+  } catch (error) {
+    console.error("Rendering error:", error);
 
   } finally {
-
     rendering = false;
 
     if (pendingPage !== null) {
-
       const next = pendingPage;
-
       pendingPage = null;
 
       if (next !== currentPage) {
-
         renderPage(next);
-
       }
-
     }
-
   }
-
 }
 
-// ==================================
-
-// SWIPE NAVIGATION
-
-// ==================================
-
-let startX = 0;
-
-let startY = 0;
-
-let startTime = 0;
-
-reader.addEventListener("touchstart", function(e) {
-
-  if (e.touches.length !== 1) return;
-
-  startX = e.touches[0].clientX;
-
-  startY = e.touches[0].clientY;
-
-  startTime = Date.now();
-
-  showBackButton();
-
-  // Request native fullscreen where supported.
-
-  if (
-
-    !document.fullscreenElement &&
-
-    document.documentElement.requestFullscreen
-
-  ) {
-
-    document.documentElement
-
-      .requestFullscreen()
-
-      .catch(() => {});
-
-  }
-
-}, { passive: true });
-
-reader.addEventListener("touchend", function(e) {
-
-  if (e.changedTouches.length !== 1) return;
-
-  const endX = e.changedTouches[0].clientX;
-
-  const endY = e.changedTouches[0].clientY;
-
-  const differenceX = endX - startX;
-
-  const differenceY = endY - startY;
-
-  const duration = Date.now() - startTime;
-
-  if (
-
-    Math.abs(differenceX) > 55 &&
-
-    Math.abs(differenceX) > Math.abs(differenceY) * 1.3 &&
-
-    duration < 1000
-
-  ) {
-
-    if (differenceX < 0) {
-
-      nextPage();
-
-    } else {
-
-      previousPage();
-
-    }
-
-  }
-
-}, { passive: true });
-
-// ==================================
-
-// PAGE TURNING
-
-// ==================================
-
-function nextPage() {
-
-  if (currentPage < totalPages) {
-
-    renderPage(currentPage + 1);
-
-  }
-
-}
-
-function previousPage() {
-
-  if (currentPage > 1) {
-
-    renderPage(currentPage - 1);
-
-  }
-
-}
-
-// ==================================
-
+// ======================================
 // BACK BUTTON
-
-// ==================================
+// ======================================
 
 function showBackButton() {
-
   backButton.classList.add("visible");
 
   clearTimeout(hideTimer);
 
   hideTimer = setTimeout(() => {
-
     backButton.classList.remove("visible");
-
   }, 3000);
-
 }
 
 function goBack() {
+  clearTimeout(hideTimer);
 
-  window.location.href = "./index.html";
-
+  // Navigate directly to homepage without
+  // using browser back-history transitions.
+  window.location.replace("./index.html");
 }
 
-// ==================================
+// ======================================
+// TOUCH GESTURES
+// ======================================
 
+let gesture = "none";
+
+let startX = 0;
+let startY = 0;
+let lastX = 0;
+let lastY = 0;
+
+let initialDistance = 0;
+let initialZoom = 1;
+let moved = false;
+
+function getDistance(touches) {
+  const dx =
+    touches[0].clientX - touches[1].clientX;
+
+  const dy =
+    touches[0].clientY - touches[1].clientY;
+
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+// ======================================
+// TOUCH START
+// ======================================
+
+reader.addEventListener("touchstart", function(e) {
+  showBackButton();
+
+  if (e.touches.length === 2) {
+    gesture = "pinch";
+
+    initialDistance = getDistance(e.touches);
+    initialZoom = zoom;
+    moved = false;
+
+    e.preventDefault();
+    return;
+  }
+
+  if (e.touches.length === 1) {
+    gesture = "single";
+
+    startX = lastX = e.touches[0].clientX;
+    startY = lastY = e.touches[0].clientY;
+
+    moved = false;
+  }
+
+}, { passive: false });
+
+// ======================================
+// TOUCH MOVE
+// ======================================
+
+reader.addEventListener("touchmove", function(e) {
+
+  if (e.touches.length === 2 && gesture === "pinch") {
+    e.preventDefault();
+
+    moved = true;
+
+    const distance = getDistance(e.touches);
+
+    if (initialDistance > 0) {
+      zoom = Math.max(
+        MIN_ZOOM,
+        Math.min(
+          MAX_ZOOM,
+          initialZoom * distance / initialDistance
+        )
+      );
+
+      canvas.style.transform =
+        `scale(${zoom / initialZoom})`;
+
+      canvas.style.transformOrigin = "center center";
+    }
+
+    return;
+  }
+
+  if (e.touches.length === 1 && gesture === "single") {
+    e.preventDefault();
+
+    const x = e.touches[0].clientX;
+    const y = e.touches[0].clientY;
+
+    const dx = x - lastX;
+    const dy = y - lastY;
+
+    if (
+      Math.abs(x - startX) > 8 ||
+      Math.abs(y - startY) > 8
+    ) {
+      moved = true;
+    }
+
+    if (zoom > 1.05 && moved) {
+      reader.scrollLeft -= dx;
+      reader.scrollTop -= dy;
+    }
+
+    lastX = x;
+    lastY = y;
+  }
+
+}, { passive: false });
+
+// ======================================
+// TOUCH END
+// ======================================
+
+reader.addEventListener("touchend", function(e) {
+
+  if (gesture === "pinch") {
+    if (e.touches.length === 0) {
+      gesture = "none";
+
+      canvas.style.transform = "none";
+
+      renderPage(currentPage);
+    }
+    return;
+  }
+
+  if (
+    gesture === "single" &&
+    e.changedTouches.length === 1
+  ) {
+    const endX = e.changedTouches[0].clientX;
+    const endY = e.changedTouches[0].clientY;
+
+    const dx = endX - startX;
+    const dy = endY - startY;
+
+    if (
+      zoom <= 1.05 &&
+      Math.abs(dx) > 55 &&
+      Math.abs(dx) > Math.abs(dy) * 1.3
+    ) {
+      if (dx < 0) {
+        nextPage();
+      } else {
+        previousPage();
+      }
+    }
+
+    gesture = "none";
+  }
+
+}, { passive: true });
+
+// ======================================
+// TOUCH CANCEL
+// ======================================
+
+reader.addEventListener("touchcancel", function() {
+  gesture = "none";
+  canvas.style.transform = "none";
+
+  renderPage(currentPage);
+});
+
+// ======================================
+// PAGE NAVIGATION
+// ======================================
+
+function nextPage() {
+  if (currentPage < totalPages) {
+    zoom = 1;
+    renderPage(currentPage + 1);
+  }
+}
+
+function previousPage() {
+  if (currentPage > 1) {
+    zoom = 1;
+    renderPage(currentPage - 1);
+  }
+}
+
+// ======================================
 // ERROR HANDLING
-
-// ==================================
+// ======================================
 
 function showError(message) {
-
   status.style.display = "block";
-
   status.textContent = message;
-
 }
 
-// ==================================
-
-// SCREEN RESIZE
-
-// ==================================
+// ======================================
+// RESIZE
+// ======================================
 
 let resizeTimer;
 
 window.addEventListener("resize", function() {
-
   clearTimeout(resizeTimer);
 
   resizeTimer = setTimeout(() => {
-
     if (pdf && !rendering) {
-
       renderPage(currentPage);
-
     }
-
-  }, 250);
-
+  }, 300);
 });
 
-// ==================================
-
+// ======================================
 // START
-
-// ==================================
+// ======================================
 
 loadBook();
 
 </script>
-
 </body>
-
 </html>
